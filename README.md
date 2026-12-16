@@ -63,15 +63,15 @@ Once `git-evolve` is on your `$PATH`, Git automatically lets you invoke it as `g
 ## Usage
 
 ```bash
-# Check out the old base commit (B), then evolve its descendants onto B'
-git checkout B
-git evolve B'
+# Check out the old base commit, then evolve its descendants onto the new base
+git checkout <old-base>
+git evolve <new-base>
 
 # Or specify the source explicitly without checking it out first
-git evolve B' --source B
+git evolve <new-base> --source <old-base>
 
 # Preview what will be replayed and which branches will move
-git evolve B' --dry-run
+git evolve <new-base> --dry-run
 
 # After resolving a cherry-pick conflict and staging files with `git add`
 git evolve --continue
