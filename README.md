@@ -55,7 +55,7 @@ uvx git-evolve <new-base>
 For local development from source:
 
 ```bash
-pip install -e .
+pip install -e ".[dev]"
 ```
 
 Once `git-evolve` is on your `$PATH`, Git automatically lets you invoke it as `git evolve`.
