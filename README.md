@@ -83,6 +83,12 @@ git evolve --abort
 git evolve --status
 ```
 
+## Notes
+
+- Only local branches (`refs/heads/*`) descending from `<old-base>` are discovered and updated; tags, remote-tracking refs, stashes, and branches pointing directly to `<old-base>` are left untouched.
+- Because evolving rewrites commit history, any moved branch that was already pushed to a remote will need `git push --force-with-lease`.
+- Merge commits inside the descendant graph are rejected upfront before any changes are made.
+
 ## Why not `git rebase --update-refs`, `jj`, or `git-branchless`?
 
 - **`git rebase --update-refs`** (Git 2.38+): Updates intermediate branches along a *single linear chain*, but cannot rebase a *branching tree* of descendants (`C → D`, `C → E → F → G`, `F → H`) in one go—you still have to rebase each leaf branch separately.
