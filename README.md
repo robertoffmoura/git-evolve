@@ -6,17 +6,7 @@
 
 Rebase an entire branching tree of descendant commits and all local branches pointing into it onto a new base commit—Git's equivalent of Mercurial's `hg evolve`.
 
-```text
-Before:                          After `git evolve B'`:
-
-     B'                               B'---C'---D'
-    /                                /      \
----A---B---C---D                 ---A---B    E'---F'---G'
-            \                                      \
-             E---F---G                              H'
-                  \
-                   H
-```
+![Before and after commit graph showing git evolve moving a branching tree of commits and local branches from old-base to new-base](https://raw.githubusercontent.com/robertoffmoura/git-evolve/main/docs/overview.svg)
 
 ## Example
 

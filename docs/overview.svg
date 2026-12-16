@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="588" viewBox="0 0 1000 588" role="img" aria-label="Before and after commit graph showing git evolve new-base moving a branching tree of commits and local branches from old-base to new-base">
+  <defs>
+    <radialGradient id="glow-green" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3fb950" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#3fb950" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-red" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff7b72" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ff7b72" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, "DejaVu Sans", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace; }
+    .badge { font-size: 11.5px; font-weight: 700; letter-spacing: 0.4px; }
+    .card-sub { font-size: 12px; fill: #8b949e; }
+    .node-label { font-size: 13.5px; font-weight: 700; }
+    .tag-text { font-size: 10.5px; font-weight: 700; }
+    .cmd-text { font-size: 12.5px; font-weight: 700; }
+    .cap-text { font-size: 11.5px; }
+  </style>
+  <rect x="0.5" y="0.5" width="999" height="587" rx="14" fill="#090d14" stroke="#21262d"/>
+  <rect x="16" y="14" width="378" height="560" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <path d="M 28 14.75 H 382 A 11.25 11.25 0 0 1 393.25 26 V 54 H 16.75 V 26 A 11.25 11.25 0 0 1 28 14.75 Z" fill="#161b22"/>
+  <line x1="16.75" y1="54" x2="393.25" y2="54" stroke="#30363d" stroke-width="1"/>
+  <rect x="30" y="23.0" width="69" height="22" rx="11" fill="#3d2226"/>
+  <text x="64.5" y="38.1" text-anchor="middle" class="sans badge" fill="#ff7b72">BEFORE</text>
+  <text x="109" y="38.2" class="sans card-sub">Tree stuck on old-base</text>
+  <rect x="606" y="14" width="378" height="560" rx="12" fill="#0d1117" stroke="#2ea043" stroke-width="1.5"/>
+  <path d="M 618 14.75 H 972 A 11.25 11.25 0 0 1 983.25 26 V 54 H 606.75 V 26 A 11.25 11.25 0 0 1 618 14.75 Z" fill="#161b22"/>
+  <line x1="606.75" y1="54" x2="983.25" y2="54" stroke="#30363d" stroke-width="1"/>
+  <rect x="620" y="23.0" width="61" height="22" rx="11" fill="#183623"/>
+  <text x="650.5" y="38.1" text-anchor="middle" class="sans badge" fill="#3fb950">AFTER</text>
+  <text x="691" y="38.2" class="sans card-sub">Tree evolved onto new-base</text>
+  <path d="M 166.0 530.0 C 166.0 483.8, 92.0 492.2, 92.0 446.0" fill="none" stroke="#3fb950" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 166.0 530.0 C 166.0 483.8, 224.0 492.2, 224.0 446.0" fill="none" stroke="#ff7b72" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 224.0 446.0 C 224.0 397.6, 224.0 406.4, 224.0 358.0" fill="none" stroke="#ff7b72" stroke-width="3.0" stroke-linecap="round"/>
+  <rect x="98" y="58" width="272" height="330" rx="14" fill="#388bfd" fill-opacity="0.08" stroke="#388bfd" stroke-opacity="0.50" stroke-width="1.5"/>
+  <path d="M 224.0 358.0 C 224.0 310.7, 146.0 319.3, 146.0 272.0" fill="none" stroke="#58a6ff" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 224.0 358.0 C 224.0 310.7, 278.0 319.3, 278.0 272.0" fill="none" stroke="#58a6ff" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 278.0 272.0 C 278.0 228.0, 278.0 236.0, 278.0 192.0" fill="none" stroke="#58a6ff" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 278.0 192.0 C 278.0 148.0, 212.0 156.0, 212.0 112.0" fill="none" stroke="#58a6ff" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 278.0 192.0 C 278.0 148.0, 326.0 156.0, 326.0 112.0" fill="none" stroke="#58a6ff" stroke-width="3.0" stroke-linecap="round"/>
+  <circle cx="224" cy="358" r="17" fill="#132a4a" stroke="#58a6ff" stroke-width="2.5"/>
+  <text x="224" y="362.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">C</text>
+  <circle cx="146" cy="272" r="17" fill="#132a4a" stroke="#58a6ff" stroke-width="2.5"/>
+  <text x="146" y="276.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">D</text>
+  <circle cx="278" cy="272" r="17" fill="#132a4a" stroke="#58a6ff" stroke-width="2.5"/>
+  <text x="278" y="276.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">E</text>
+  <circle cx="278" cy="192" r="17" fill="#132a4a" stroke="#58a6ff" stroke-width="2.5"/>
+  <text x="278" y="196.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">F</text>
+  <circle cx="212" cy="112" r="17" fill="#132a4a" stroke="#58a6ff" stroke-width="2.5"/>
+  <text x="212" y="116.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">G</text>
+  <circle cx="326" cy="112" r="17" fill="#132a4a" stroke="#58a6ff" stroke-width="2.5"/>
+  <text x="326" y="116.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">H</text>
+  <rect x="105.5" y="230.0" width="81" height="20" rx="6" fill="#121d2f" stroke="#388bfd" stroke-width="1.4"/>
+  <text x="146.0" y="243.7" text-anchor="middle" class="mono tag-text" fill="#79c0ff">user-tests</text>
+  <rect x="151.0" y="348.0" width="48" height="20" rx="6" fill="#121d2f" stroke="#388bfd" stroke-width="1.4"/>
+  <text x="175.0" y="361.7" text-anchor="middle" class="mono tag-text" fill="#79c0ff">users</text>
+  <rect x="192.0" y="184.0" width="62" height="20" rx="6" fill="#121d2f" stroke="#388bfd" stroke-width="1.4"/>
+  <text x="223.0" y="197.7" text-anchor="middle" class="mono tag-text" fill="#79c0ff">billing</text>
+  <rect x="178.0" y="70.0" width="68" height="20" rx="6" fill="#121d2f" stroke="#388bfd" stroke-width="1.4"/>
+  <text x="212.0" y="83.7" text-anchor="middle" class="mono tag-text" fill="#79c0ff">webhooks</text>
+  <rect x="292.0" y="70.0" width="68" height="20" rx="6" fill="#121d2f" stroke="#388bfd" stroke-width="1.4"/>
+  <text x="326.0" y="83.7" text-anchor="middle" class="mono tag-text" fill="#79c0ff">receipts</text>
+  <circle cx="166" cy="530" r="17" fill="#21262d" stroke="#8b949e" stroke-width="2.5"/>
+  <text x="166" y="534.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">A</text>
+  <rect x="98.0" y="520.0" width="42" height="20" rx="6" fill="#21262d" stroke="#484f58" stroke-width="1.4"/>
+  <text x="119.0" y="533.7" text-anchor="middle" class="mono tag-text" fill="#c9d1d9">main</text>
+  <circle cx="92" cy="446" r="30" fill="url(#glow-green)"/>
+  <circle cx="92" cy="446" r="17" fill="#143522" stroke="#3fb950" stroke-width="2.5"/>
+  <text x="92" y="450.8" text-anchor="middle" class="sans node-label" fill="#aff5b4">B&#x27;</text>
+  <rect x="58.0" y="403.0" width="68" height="20" rx="6" fill="#143522" stroke="#2ea043" stroke-width="1.4"/>
+  <text x="92.0" y="416.7" text-anchor="middle" class="mono tag-text" fill="#56d364">new-base</text>
+  <circle cx="224" cy="446" r="30" fill="url(#glow-red)"/>
+  <circle cx="224" cy="446" r="17" fill="#3d1e20" stroke="#ff7b72" stroke-width="2.5"/>
+  <text x="224" y="450.8" text-anchor="middle" class="sans node-label" fill="#ffdcd7">B</text>
+  <rect x="248.0" y="425.0" width="68" height="20" rx="6" fill="#3d1e20" stroke="#f85149" stroke-width="1.4"/>
+  <text x="282.0" y="438.7" text-anchor="middle" class="mono tag-text" fill="#ffa198">old-base</text>
+  <rect x="248.0" y="450.0" width="42" height="20" rx="6" fill="#12323a" stroke="#39c5cf" stroke-width="1.4"/>
+  <text x="269.0" y="463.7" text-anchor="middle" class="mono tag-text" fill="#56d4dd">HEAD</text>
+  <path d="M 826.0 530.0 C 826.0 483.8, 922.0 492.2, 922.0 446.0" fill="none" stroke="#4a3336" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 826.0 530.0 C 826.0 483.8, 786.0 492.2, 786.0 446.0" fill="none" stroke="#3fb950" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 786.0 446.0 C 786.0 397.6, 786.0 406.4, 786.0 358.0" fill="none" stroke="#3fb950" stroke-width="3.0" stroke-linecap="round"/>
+  <rect x="660" y="58" width="272" height="330" rx="14" fill="#39c5cf" fill-opacity="0.08" stroke="#39c5cf" stroke-opacity="0.50" stroke-width="1.5"/>
+  <path d="M 786.0 358.0 C 786.0 310.7, 708.0 319.3, 708.0 272.0" fill="none" stroke="#39c5cf" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 786.0 358.0 C 786.0 310.7, 840.0 319.3, 840.0 272.0" fill="none" stroke="#39c5cf" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 840.0 272.0 C 840.0 228.0, 840.0 236.0, 840.0 192.0" fill="none" stroke="#39c5cf" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 840.0 192.0 C 840.0 148.0, 774.0 156.0, 774.0 112.0" fill="none" stroke="#39c5cf" stroke-width="3.0" stroke-linecap="round"/>
+  <path d="M 840.0 192.0 C 840.0 148.0, 888.0 156.0, 888.0 112.0" fill="none" stroke="#39c5cf" stroke-width="3.0" stroke-linecap="round"/>
+  <circle cx="786" cy="358" r="17" fill="#0f2e3a" stroke="#39c5cf" stroke-width="2.5"/>
+  <text x="786" y="362.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">C&#x27;</text>
+  <circle cx="708" cy="272" r="17" fill="#0f2e3a" stroke="#39c5cf" stroke-width="2.5"/>
+  <text x="708" y="276.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">D&#x27;</text>
+  <circle cx="840" cy="272" r="17" fill="#0f2e3a" stroke="#39c5cf" stroke-width="2.5"/>
+  <text x="840" y="276.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">E&#x27;</text>
+  <circle cx="840" cy="192" r="17" fill="#0f2e3a" stroke="#39c5cf" stroke-width="2.5"/>
+  <text x="840" y="196.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">F&#x27;</text>
+  <circle cx="774" cy="112" r="17" fill="#0f2e3a" stroke="#39c5cf" stroke-width="2.5"/>
+  <text x="774" y="116.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">G&#x27;</text>
+  <circle cx="888" cy="112" r="17" fill="#0f2e3a" stroke="#39c5cf" stroke-width="2.5"/>
+  <text x="888" y="116.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">H&#x27;</text>
+  <rect x="667.5" y="230.0" width="81" height="20" rx="6" fill="#10222b" stroke="#39c5cf" stroke-width="1.4"/>
+  <text x="708.0" y="243.7" text-anchor="middle" class="mono tag-text" fill="#76e3ea">user-tests</text>
+  <rect x="713.0" y="348.0" width="48" height="20" rx="6" fill="#10222b" stroke="#39c5cf" stroke-width="1.4"/>
+  <text x="737.0" y="361.7" text-anchor="middle" class="mono tag-text" fill="#76e3ea">users</text>
+  <rect x="754.0" y="184.0" width="62" height="20" rx="6" fill="#10222b" stroke="#39c5cf" stroke-width="1.4"/>
+  <text x="785.0" y="197.7" text-anchor="middle" class="mono tag-text" fill="#76e3ea">billing</text>
+  <rect x="740.0" y="70.0" width="68" height="20" rx="6" fill="#10222b" stroke="#39c5cf" stroke-width="1.4"/>
+  <text x="774.0" y="83.7" text-anchor="middle" class="mono tag-text" fill="#76e3ea">webhooks</text>
+  <rect x="854.0" y="70.0" width="68" height="20" rx="6" fill="#10222b" stroke="#39c5cf" stroke-width="1.4"/>
+  <text x="888.0" y="83.7" text-anchor="middle" class="mono tag-text" fill="#76e3ea">receipts</text>
+  <circle cx="826" cy="530" r="17" fill="#21262d" stroke="#8b949e" stroke-width="2.5"/>
+  <text x="826" y="534.8" text-anchor="middle" class="sans node-label" fill="#e6edf3">A</text>
+  <rect x="758.0" y="520.0" width="42" height="20" rx="6" fill="#21262d" stroke="#484f58" stroke-width="1.4"/>
+  <text x="779.0" y="533.7" text-anchor="middle" class="mono tag-text" fill="#c9d1d9">main</text>
+  <circle cx="922" cy="446" r="17" fill="#1d181a" stroke="#6e4447" stroke-width="2.5"/>
+  <text x="922" y="450.8" text-anchor="middle" class="sans node-label" fill="#8b6b6e">B</text>
+  <rect x="888.0" y="404.0" width="68" height="20" rx="6" fill="#1d181a" stroke="#4d3235" stroke-width="1.4"/>
+  <text x="922.0" y="417.7" text-anchor="middle" class="mono tag-text" fill="#8b6b6e">old-base</text>
+  <circle cx="786" cy="446" r="30" fill="url(#glow-green)"/>
+  <circle cx="786" cy="446" r="17" fill="#143522" stroke="#3fb950" stroke-width="2.5"/>
+  <text x="786" y="450.8" text-anchor="middle" class="sans node-label" fill="#aff5b4">B&#x27;</text>
+  <rect x="694.0" y="425.0" width="68" height="20" rx="6" fill="#143522" stroke="#2ea043" stroke-width="1.4"/>
+  <text x="728.0" y="438.7" text-anchor="middle" class="mono tag-text" fill="#56d364">new-base</text>
+  <rect x="720.0" y="450.0" width="42" height="20" rx="6" fill="#12323a" stroke="#39c5cf" stroke-width="1.4"/>
+  <text x="741.0" y="463.7" text-anchor="middle" class="mono tag-text" fill="#56d4dd">HEAD</text>
+  <rect x="407.0" y="226.0" width="186" height="38" rx="10" fill="#161b22" stroke="#388bfd" stroke-width="1.8"/>
+  <text x="500.0" y="249.5" text-anchor="middle" class="mono cmd-text" xml:space="preserve"><tspan fill="#39c5cf">$ </tspan><tspan fill="#f0f6fc">git evolve </tspan><tspan fill="#56d364">new-base</tspan></text>
+  <polygon points="416.0,294.0 564.0,294.0 564.0,284.0 584.0,298.0 564.0,312.0 564.0,302.0 416.0,302.0" fill="#39c5cf"/>
+  <text x="500.0" y="334.0" text-anchor="middle" class="sans cap-text" fill="#c9d1d9">replays subtree &amp;</text>
+  <text x="500.0" y="351.0" text-anchor="middle" class="sans cap-text" fill="#8b949e">moves all branches</text>
+</svg>
