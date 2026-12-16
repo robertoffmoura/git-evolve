@@ -19,9 +19,10 @@ Configure GitHub as a Trusted Publisher at `https://pypi.org/manage/project/git-
    git pull
    ```
 
-2. Bump the version to `X.Y.Z` in both files:
-   - `pyproject.toml` (`version = "X.Y.Z"`)
-   - `src/git_evolve/__init__.py` (`__version__ = "X.Y.Z"`)
+2. Bump the version in `pyproject.toml`:
+   ```toml
+   version = "X.Y.Z"
+   ```
 
 3. Run the test suite locally:
    ```bash
@@ -30,7 +31,7 @@ Configure GitHub as a Trusted Publisher at `https://pypi.org/manage/project/git-
 
 4. Commit the version bump:
    ```bash
-   git add pyproject.toml src/git_evolve/__init__.py
+   git add pyproject.toml
    git commit -m "Release vX.Y.Z"
    ```
 
@@ -46,7 +47,7 @@ Configure GitHub as a Trusted Publisher at `https://pypi.org/manage/project/git-
 
 The **Release & Publish to PyPI** workflow runs three sequential jobs:
 
-1. **`build`**: Verifies that `vX.Y.Z` is on `origin/main` and matches `pyproject.toml` and `git_evolve.__version__`, runs `pytest -v`, builds the wheel & sdist, and validates metadata with `twine check`.
+1. **`build`**: Verifies that `vX.Y.Z` is on `origin/main` and matches `pyproject.toml`, runs `pytest -v`, builds the wheel & sdist, and validates metadata with `twine check`.
 2. **`publish-pypi`**: Uploads the wheel & sdist to PyPI via OIDC Trusted Publishing.
 3. **`github-release`**: Creates the GitHub Release for `vX.Y.Z` with auto-generated release notes and attaches the `.whl` and `.tar.gz` artifacts.
 
