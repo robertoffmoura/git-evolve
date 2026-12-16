@@ -7,7 +7,7 @@ name = "git-evolve"
 version = "0.1.0"
 description = "Rebase a DAG of descendant commits and local branches onto a new base, like Mercurial's hg evolve."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [
     { name = "Roberto Moura", email = "roberto@ffmoura.com" },
@@ -19,7 +19,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
