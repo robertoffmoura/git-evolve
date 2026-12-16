@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "git-evolve"
-version = "0.1.0"
+version = "0.1.1"
 description = "Rebase a DAG of descendant commits and local branches onto a new base, like Mercurial's hg evolve."
 readme = "README.md"
 requires-python = ">=3.10"
