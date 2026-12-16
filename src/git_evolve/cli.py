@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
-from typing import Sequence
+from typing import IO, Sequence
 
 from . import __version__
 from .engine import (
@@ -20,23 +21,85 @@ from .engine import (
 from .git import EvolveError, GitRepo
 from .graph import EvolvePlan
 
+_RESET = "\x1b[0m"
 
-def _format_ref_label(sha: str, branch: str | None) -> str:
+
+def _should_use_color(mode: str, stream: IO[str]) -> bool:
+    if mode == "always":
+        return True
+    if mode == "never":
+        return False
+    if os.environ.get("NO_COLOR"):
+        return False
+    for force_var in ("FORCE_COLOR", "CLICOLOR_FORCE"):
+        val = os.environ.get(force_var)
+        if val and val != "0":
+            return True
+    if os.environ.get("TERM") == "dumb":
+        return False
+    isatty = getattr(stream, "isatty", None)
+    return bool(isatty and isatty())
+
+
+class _Styler:
+    """Zero-dependency ANSI color helper matching Git's terminal palette."""
+
+    def __init__(self, enabled: bool) -> None:
+        self.enabled = enabled
+
+    def _wrap(self, code: str, text: str) -> str:
+        if not self.enabled:
+            return text
+        return f"\x1b[{code}m{text}{_RESET}"
+
+    def bold(self, text: str) -> str:
+        return self._wrap("1", text)
+
+    def dim(self, text: str) -> str:
+        return self._wrap("2", text)
+
+    def sha(self, text: str) -> str:
+        return self._wrap("33", text)
+
+    def new_sha(self, text: str) -> str:
+        return self._wrap("1;33", text)
+
+    def branch(self, text: str) -> str:
+        return self._wrap("1;32", text)
+
+    def head(self, text: str) -> str:
+        return self._wrap("1;36", text)
+
+    def cmd(self, text: str) -> str:
+        return self._wrap("36", text)
+
+    def error(self, text: str) -> str:
+        return self._wrap("1;31", text)
+
+    def red(self, text: str) -> str:
+        return self._wrap("31", text)
+
+    def warn(self, text: str) -> str:
+        return self._wrap("1;33", text)
+
+
+def _format_ref_label(sha: str, branch: str | None, style: _Styler, *, highlight: bool = True) -> str:
+    sha_txt = style.new_sha(sha[:7]) if highlight else style.sha(sha[:7])
     if branch:
-        return f"{sha[:7]} ({branch})"
-    return sha[:7]
+        return f"{sha_txt} ({style.branch(branch)})"
+    return sha_txt
 
 
-def _render_plan_tree(repo: GitRepo, plan: EvolvePlan) -> str:
+def _render_plan_tree(repo: GitRepo, plan: EvolvePlan, style: _Styler) -> str:
     all_shas = [step.commit for step in plan.steps]
     subjects = repo.commit_subjects(all_shas)
 
-    dest_label = _format_ref_label(plan.destination, plan.destination_branch)
+    dest_label = _format_ref_label(plan.destination, plan.destination_branch, style)
     lines = [
-        f"Evolving descendants of {plan.source[:7]} onto {dest_label}:",
+        f"{style.bold('Evolving descendants of')} {style.sha(plan.source[:7])} {style.bold('onto')} {dest_label}:",
         "",
-        f"Commits to replay ({len(plan.steps)}):",
-        f"  {plan.source[:7]} -> {dest_label} (base)",
+        style.dim(f"Commits to replay ({len(plan.steps)}):"),
+        f"  {style.sha(plan.source[:7])} {style.dim('->')} {dest_label} {style.dim('(base)')}",
     ]
 
     def walk(parent_sha: str, prefix: str) -> None:
@@ -51,10 +114,12 @@ def _render_plan_tree(repo: GitRepo, plan: EvolvePlan) -> str:
             ]
             branch_tag = ""
             if len(branches) == 1:
-                branch_tag = f" [branch: {branches[0]}]"
+                branch_tag = f" {style.dim('[branch:')} {style.branch(branches[0])}{style.dim(']')}"
             elif len(branches) > 1:
-                branch_tag = f" [branches: {', '.join(branches)}]"
-            lines.append(f"  {prefix}{connector}{child_sha[:7]} {subject}{branch_tag}")
+                colored = ", ".join(style.branch(b) for b in branches)
+                branch_tag = f" {style.dim('[branches:')} {colored}{style.dim(']')}"
+            tree_gutter = style.dim(f"  {prefix}{connector}")
+            lines.append(f"{tree_gutter}{style.sha(child_sha[:7])} {subject}{branch_tag}")
             child_prefix = prefix + ("    " if is_last else "│   ")
             walk(child_sha, child_prefix)
 
@@ -62,22 +127,30 @@ def _render_plan_tree(repo: GitRepo, plan: EvolvePlan) -> str:
 
     if plan.branch_updates:
         lines.append("")
-        lines.append(f"Branches to update ({len(plan.branch_updates)}):")
-        names = ", ".join(u.short_name for u in plan.branch_updates)
+        lines.append(style.dim(f"Branches to update ({len(plan.branch_updates)}):"))
+        names = ", ".join(style.branch(u.short_name) for u in plan.branch_updates)
         lines.append(f"  {names}")
 
     return "\n".join(lines)
 
 
-def _print_result(repo: GitRepo, result: NoOpResult | DryRunResult | ConflictResult | CompleteResult) -> int:
+def _print_result(
+    repo: GitRepo,
+    result: NoOpResult | DryRunResult | ConflictResult | CompleteResult,
+    out_style: _Styler,
+    err_style: _Styler,
+) -> int:
     if isinstance(result, NoOpResult):
-        dest_label = _format_ref_label(result.plan.destination, result.plan.destination_branch)
-        print(f"No local descendant commits of {result.plan.source[:7]} to evolve onto {dest_label}.")
+        dest_label = _format_ref_label(result.plan.destination, result.plan.destination_branch, out_style)
+        print(
+            f"No local descendant commits of {out_style.sha(result.plan.source[:7])} "
+            f"to evolve onto {dest_label}."
+        )
         return 0
 
     if isinstance(result, DryRunResult):
-        print(_render_plan_tree(repo, result.plan))
-        print("\n(dry run: no changes made)")
+        print(_render_plan_tree(repo, result.plan, out_style))
+        print(f"\n{out_style.dim('(dry run: no changes made)')}")
         return 0
 
     if isinstance(result, ConflictResult):
@@ -85,46 +158,53 @@ def _print_result(repo: GitRepo, result: NoOpResult | DryRunResult | ConflictRes
         idx = result.state.current_index + 1
         total = len(result.state.steps)
         print(
-            f"Conflict while cherry-picking commit {idx}/{total}: "
-            f"{result.step.commit[:7]} {subject}",
+            f"{err_style.error(f'Conflict while cherry-picking commit {idx}/{total}:')} "
+            f"{err_style.new_sha(result.step.commit[:7])} {subject}",
             file=sys.stderr,
         )
-        print("Unmerged files:", file=sys.stderr)
+        print(err_style.dim("Unmerged files:"), file=sys.stderr)
         for path in result.unmerged_files:
-            print(f"  - {path}", file=sys.stderr)
+            print(f"{err_style.dim('  - ')}{err_style.red(path)}", file=sys.stderr)
         print(
-            "\nResolve conflicts, stage with `git add <files>`, then run:\n"
-            "  git evolve --continue\n"
+            f"\nResolve conflicts, stage with `{err_style.cmd('git add <files>')}`, then run:\n"
+            f"  {err_style.cmd('git evolve --continue')}\n"
             "Or cancel and restore everything with:\n"
-            "  git evolve --abort",
+            f"  {err_style.cmd('git evolve --abort')}",
             file=sys.stderr,
         )
         return 1
 
     # CompleteResult
-    dest_label = _format_ref_label(result.destination, result.destination_branch)
+    dest_label = _format_ref_label(result.destination, result.destination_branch, out_style)
     summary = (
-        f"Evolved {result.replayed_count} commit(s) onto {dest_label}"
+        f"{out_style.bold(f'Evolved {result.replayed_count} commit(s) onto')} {dest_label}"
     )
     if result.collapsed:
-        summary += f" ({len(result.collapsed)} empty/already-applied commit(s) collapsed)"
+        collapsed_note = f"({len(result.collapsed)} empty/already-applied commit(s) collapsed)"
+        summary += f" {out_style.dim(collapsed_note)}"
     print(summary + ".")
 
     if result.collapsed:
         subjects = repo.commit_subjects(result.collapsed)
-        print("Collapsed commits:")
+        print(out_style.dim("Collapsed commits:"))
         for sha in result.collapsed:
-            print(f"  - {sha[:7]} {subjects.get(sha, '')}".rstrip())
+            subj = subjects.get(sha, "")
+            suffix = f" {subj}" if subj else ""
+            print(f"{out_style.dim('  - ')}{out_style.sha(sha[:7])}{suffix}")
 
     if result.updated_branches:
-        print("Updated branches:")
+        print(out_style.dim("Updated branches:"))
         for update, new_sha in result.updated_branches:
-            print(f"  - {update.short_name}: {update.old_commit[:7]} -> {new_sha[:7]}")
+            print(
+                f"{out_style.dim('  - ')}{out_style.branch(update.short_name)}: "
+                f"{out_style.sha(update.old_commit[:7])}{out_style.dim(' -> ')}"
+                f"{out_style.new_sha(new_sha[:7])}"
+            )
 
     if result.destination_branch:
-        print(f"Checked out branch '{result.destination_branch}'.")
+        print(f"Checked out branch '{out_style.branch(result.destination_branch)}'.")
     else:
-        print(f"HEAD is now detached at {result.destination[:7]}.")
+        print(f"{out_style.head('HEAD')} is now detached at {out_style.new_sha(result.destination[:7])}.")
     return 0
 
 
@@ -170,6 +250,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Show the status of an in-progress evolve operation.",
     )
     parser.add_argument(
+        "--color",
+        choices=["auto", "always", "never"],
+        default="auto",
+        help="Colorize terminal output (default: auto; respects NO_COLOR and FORCE_COLOR).",
+    )
+    parser.add_argument(
         "-V",
         "--version",
         action="version",
@@ -194,6 +280,8 @@ def main(argv: Sequence[str] | None = None, *, cwd: str | None = None) -> int:
     elif args.destination is None:
         parser.error("A destination commit/branch is required (or use --continue / --abort / --status).")
 
+    out_style = _Styler(_should_use_color(args.color, sys.stdout))
+    err_style = _Styler(_should_use_color(args.color, sys.stderr))
     repo = GitRepo(cwd=cwd)
 
     try:
@@ -203,30 +291,40 @@ def main(argv: Sequence[str] | None = None, *, cwd: str | None = None) -> int:
                 print("No evolve operation in progress.")
                 return 0
             st = status.state
-            dest_label = _format_ref_label(st.destination, st.destination_branch)
-            print(f"Evolve in progress: {st.source[:7]} -> {dest_label}")
-            print(f"Progress: {st.current_index}/{len(st.steps)} commit(s) processed")
+            dest_label = _format_ref_label(st.destination, st.destination_branch, out_style)
+            print(
+                f"{out_style.bold('Evolve in progress:')} "
+                f"{out_style.sha(st.source[:7])}{out_style.dim(' -> ')}{dest_label}"
+            )
+            print(f"{out_style.dim('Progress:')} {st.current_index}/{len(st.steps)} commit(s) processed")
             if st.collapsed:
-                print(f"Collapsed so far: {len(st.collapsed)}")
+                print(f"{out_style.dim('Collapsed so far:')} {len(st.collapsed)}")
             if st.current_index < len(st.steps):
                 curr = st.steps[st.current_index]
                 subj = repo.commit_subject(curr.commit)
-                print(f"Current commit: {curr.commit[:7]} {subj}")
+                print(f"{out_style.dim('Current commit:')} {out_style.new_sha(curr.commit[:7])} {subj}")
             if status.unmerged_files:
-                print("Unmerged files:")
+                print(out_style.dim("Unmerged files:"))
                 for path in status.unmerged_files:
-                    print(f"  - {path}")
+                    print(f"{out_style.dim('  - ')}{out_style.red(path)}")
             return 0
 
         if args.abort:
             st = abort_evolve(repo)
-            target = st.original_branch or st.original_head[:7]
-            print(f"Evolve aborted. Restored HEAD to {target}; no branches were modified.")
+            target = (
+                out_style.branch(st.original_branch)
+                if st.original_branch
+                else out_style.new_sha(st.original_head[:7])
+            )
+            print(
+                f"{out_style.warn('Evolve aborted.')} "
+                f"Restored {out_style.head('HEAD')} to {target}; no branches were modified."
+            )
             return 0
 
         if args.continue_op:
             result = continue_evolve(repo)
-            return _print_result(repo, result)
+            return _print_result(repo, result, out_style, err_style)
 
         result = start_evolve(
             repo,
@@ -234,10 +332,10 @@ def main(argv: Sequence[str] | None = None, *, cwd: str | None = None) -> int:
             source_rev=args.source,
             dry_run=args.dry_run,
         )
-        return _print_result(repo, result)
+        return _print_result(repo, result, out_style, err_style)
 
     except EvolveError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"{err_style.error('error:')} {exc}", file=sys.stderr)
         return 1
 
 

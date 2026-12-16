@@ -598,6 +598,53 @@ class TestGitEvolve(TempGitRepoMixin, unittest.TestCase):
         self.assertEqual(code, 0, msg=stderr)
         self.assertEqual(self.git(repo, "rev-parse", "branch-c^"), b_prime)
 
+    def test_color_output_flags_and_env(self) -> None:
+        repo = self.create_repo()
+        a = self.commit_file(repo, "a.txt", "A\n", "A")
+        b = self.commit_file(repo, "b.txt", "B\n", "B")
+        self.git(repo, "checkout", "-b", "branch-c", b)
+        self.commit_file(repo, "c.txt", "C\n", "C")
+        self.git(repo, "checkout", "-b", "dest", a)
+        self.commit_file(repo, "b.txt", "B'\n", "B'")
+
+        self.git(repo, "checkout", "--detach", b)
+
+        # Default non-TTY StringIO -> no ANSI escapes
+        code, out_plain, _ = self.run_cli(repo, "dest", "--dry-run")
+        self.assertEqual(code, 0)
+        self.assertNotIn("\x1b[", out_plain)
+
+        # --color=always -> emits ANSI escapes for branches & SHAs
+        code, out_color, _ = self.run_cli(repo, "dest", "--dry-run", "--color=always")
+        self.assertEqual(code, 0)
+        self.assertIn("\x1b[1;32mbranch-c\x1b[0m", out_color)
+        self.assertIn("\x1b[33m", out_color)
+
+        # FORCE_COLOR=1 enables color in auto mode, NO_COLOR=1 disables it
+        old_force = os.environ.get("FORCE_COLOR")
+        old_no = os.environ.get("NO_COLOR")
+        try:
+            os.environ["FORCE_COLOR"] = "1"
+            os.environ.pop("NO_COLOR", None)
+            code, out_forced, _ = self.run_cli(repo, "dest", "--color=auto")
+            self.assertEqual(code, 0)
+            self.assertIn("\x1b[1;32mbranch-c\x1b[0m", out_forced)
+            self.assertIn("\x1b[1;32mdest\x1b[0m", out_forced)
+
+            os.environ["NO_COLOR"] = "1"
+            code, out_nocolor, _ = self.run_cli(repo, "--status")
+            self.assertEqual(code, 0)
+            self.assertNotIn("\x1b[", out_nocolor)
+        finally:
+            if old_force is None:
+                os.environ.pop("FORCE_COLOR", None)
+            else:
+                os.environ["FORCE_COLOR"] = old_force
+            if old_no is None:
+                os.environ.pop("NO_COLOR", None)
+            else:
+                os.environ["NO_COLOR"] = old_no
+
 
 if __name__ == "__main__":
     unittest.main()
