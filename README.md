@@ -31,16 +31,20 @@ Suppose you amended `Add auth middleware` (`e6ed295`) into `feat-auth` (`d7cb970
 
 ## Installation
 
+Requires **Python 3.10+** with **zero runtime dependencies**.
+
 ```bash
 pip install git-evolve
 ```
 
-Or install as an isolated global CLI tool with `pipx` or `uv`:
+Or install as an isolated global CLI tool with `pipx` or `uv` (or run one-off with `uvx`):
 
 ```bash
 pipx install git-evolve
 # or:
 uv tool install git-evolve
+# or run without installing:
+uvx git-evolve <destination>
 ```
 
 For local development from source:
