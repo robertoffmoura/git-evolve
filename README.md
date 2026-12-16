@@ -68,6 +68,58 @@ git evolve --abort
 git evolve --status
 ```
 
+## Example
+
+Suppose you amended `Add auth middleware` (`e6ed295`) into `feat-auth` (`d7cb970`) while five branches still descend from the old commit:
+
+![Before and after git log --graph when running git evolve feat-auth](https://raw.githubusercontent.com/robertoffmoura/git-evolve/main/docs/example.svg)
+
+<details>
+<summary>Plain-text output</summary>
+
+```text
+# Before: 5 branches still descend from the old commit (HEAD)
+$ git log --graph --oneline --decorate --all
+* d7cb970 (feat-auth) Add auth middleware (fix token check)
+| * 180ce5a (feat-receipts) Add PDF receipts
+| | * 6109c8e (feat-stripe) Add Stripe webhook
+| |/
+| * a75ab34 (feat-billing) Add invoice API
+| * c9a9762 Add billing models
+| | * 211d298 (feat-user-tests) Add user tests
+| |/
+| * 771e444 (feat-users) Add user endpoints
+| * e6ed295 (HEAD) Add auth middleware
+|/
+* 9df5f2d (main) Initial commit
+
+# Evolve all descendants onto the amended feat-auth commit
+$ git evolve feat-auth
+Evolved 6 commit(s) onto d7cb970 (feat-auth).
+Updated branches:
+  - feat-billing: a75ab34 -> a0dc326
+  - feat-receipts: 180ce5a -> 7afaa18
+  - feat-stripe: 6109c8e -> d793b67
+  - feat-user-tests: 211d298 -> 4087cfe
+  - feat-users: 771e444 -> 2a327cd
+Checked out branch 'feat-auth'.
+
+# After: the entire tree and every branch sit cleanly on feat-auth
+$ git log --graph --oneline --decorate --all
+* 7afaa18 (feat-receipts) Add PDF receipts
+| * d793b67 (feat-stripe) Add Stripe webhook
+|/
+* a0dc326 (feat-billing) Add invoice API
+* 6055887 Add billing models
+| * 4087cfe (feat-user-tests) Add user tests
+|/
+* 2a327cd (feat-users) Add user endpoints
+* d7cb970 (HEAD -> feat-auth) Add auth middleware (fix token check)
+* 9df5f2d (main) Initial commit
+```
+
+</details>
+
 ## Why not `git rebase --update-refs`, `jj`, or `git-branchless`?
 
 - **`git rebase --update-refs`** (Git 2.38+): Updates intermediate branches along a *single linear chain*, but cannot rebase a *branching tree* of descendants (`C → D`, `C → E → F → G`, `F → H`) in one go—you still have to rebase each leaf branch separately.
