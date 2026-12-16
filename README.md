@@ -89,3 +89,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 # Or with pytest
 pytest
 ```
+
+## License
+
+MIT — see [LICENSE](https://github.com/robertoffmoura/git-evolve/blob/main/LICENSE).
