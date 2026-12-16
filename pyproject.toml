@@ -9,6 +9,9 @@ description = "Rebase a DAG of descendant commits and local branches onto a new 
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
+authors = [
+    { name = "Roberto Moura", email = "roberto@ffmoura.com" },
+]
 keywords = ["git", "rebase", "evolve", "mercurial", "hg-evolve", "dag", "cli"]
 classifiers = [
     "Development Status :: 3 - Alpha",
