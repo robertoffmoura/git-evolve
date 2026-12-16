@@ -49,7 +49,7 @@ pipx install git-evolve
 # or:
 uv tool install git-evolve
 # or run without installing:
-uvx git-evolve <destination>
+uvx git-evolve <new-base>
 ```
 
 For local development from source:
