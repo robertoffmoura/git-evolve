@@ -26,12 +26,21 @@ Before:                          After `git evolve B'`:
 ## Installation
 
 ```bash
-# Editable install for local development
-pip install -e .
+pip install git-evolve
+```
 
-# Or install globally as a CLI tool with uv / pipx
-uv tool install .
-# or: pipx install .
+Or install as an isolated global CLI tool with `pipx` or `uv`:
+
+```bash
+pipx install git-evolve
+# or:
+uv tool install git-evolve
+```
+
+For local development from source:
+
+```bash
+pip install -e .
 ```
 
 Once `git-evolve` is on your `$PATH`, Git automatically lets you invoke it as `git evolve`.
