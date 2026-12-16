@@ -68,6 +68,12 @@ git evolve --abort
 git evolve --status
 ```
 
+## Why not `git rebase --update-refs`, `jj`, or `git-branchless`?
+
+- **`git rebase --update-refs`** (Git 2.38+): Updates intermediate branches along a *single linear chain*, but cannot rebase a *branching tree* of descendants (`C → D`, `C → E → F → G`, `F → H`) in one go—you still have to rebase each leaf branch separately.
+- **[Jujutsu (`jj`)](https://github.com/jj-vcs/jj)**: Automatically rebases descendants whenever you edit a commit, and is a great choice if you want to adopt a new VCS workflow. `git-evolve` is for when you want to stay in standard `git` with your existing tools and muscle memory.
+- **[`git-branchless`](https://github.com/arxanas/git-branchless)**: A full Mercurial-inspired suite (`git move`, `git smartlog`, `git undo`), but it requires initializing hooks and a metadata database in each repo. `git-evolve` is a single-purpose, zero-dependency Python package with zero per-repo setup that operates strictly on standard Git refs.
+
 ## Running Tests
 
 ```bash
