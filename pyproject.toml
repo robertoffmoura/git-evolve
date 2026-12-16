@@ -37,6 +37,11 @@ dev = [
 [project.scripts]
 git-evolve = "git_evolve.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/robertoffmoura/git-evolve"
+Repository = "https://github.com/robertoffmoura/git-evolve"
+Issues = "https://github.com/robertoffmoura/git-evolve/issues"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/git_evolve"]
 
