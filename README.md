@@ -1,5 +1,10 @@
 # git-evolve
 
+[![CI](https://github.com/robertoffmoura/git-evolve/actions/workflows/ci.yml/badge.svg)](https://github.com/robertoffmoura/git-evolve/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/git-evolve)](https://pypi.org/project/git-evolve/)
+[![Python Versions](https://img.shields.io/pypi/pyversions/git-evolve)](https://pypi.org/project/git-evolve/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/robertoffmoura/git-evolve/blob/main/LICENSE)
+
 Rebase an entire branching tree of descendant commits and all local branches pointing into it onto a new base commit—Git's equivalent of Mercurial's `hg evolve`.
 
 ```text
