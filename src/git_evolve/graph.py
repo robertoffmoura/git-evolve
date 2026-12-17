@@ -91,25 +91,34 @@ def build_plan(
     visited: set[str] = set()
     merge_commits: list[str] = []
 
-    def dfs(parent_sha: str) -> None:
-        for child_sha in children_all.get(parent_sha, []):
-            if child_sha in excluded:
+    def dfs(node_sha: str, attach_parent: str) -> None:
+        for child_sha in children_all.get(node_sha, []):
+            if child_sha == dest_sha:
                 continue
             if child_sha in visited:
                 continue
             visited.add(child_sha)
 
+            if child_sha in excluded:
+                # Already part of destination's ancestry (e.g. an intermediate
+                # commit or merge inside a merged PR): do not replay it, but
+                # keep walking forward so side branches rooted here evolve onto
+                # destination.
+                dfs(child_sha, source_sha)
+                continue
+
             if len(parents_map.get(child_sha, [])) > 1:
                 merge_commits.append(child_sha)
                 # Keep scanning descendants to report all merge commits upfront.
-                dfs(child_sha)
+                dfs(child_sha, child_sha)
                 continue
 
-            plan_children[parent_sha].append(child_sha)
-            steps.append(Step(commit=child_sha, parent=parent_sha))
-            dfs(child_sha)
+            plan_children[attach_parent].append(child_sha)
+            steps.append(Step(commit=child_sha, parent=attach_parent))
+            dfs(child_sha, child_sha)
 
-    dfs(source_sha)
+    visited.add(source_sha)
+    dfs(source_sha, source_sha)
 
     if merge_commits:
         subjects = repo.commit_subjects(merge_commits)

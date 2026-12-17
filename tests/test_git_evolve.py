@@ -645,6 +645,139 @@ class TestGitEvolve(TempGitRepoMixin, unittest.TestCase):
             else:
                 os.environ["NO_COLOR"] = old_no
 
+    def test_evolve_picks_up_branches_off_merged_pr_intermediate_commits(self) -> None:
+        repo = self.create_repo()
+        self.commit_file(repo, "a.txt", "A\n", "A")
+        b = self.commit_file(repo, "b.txt", "B\n", "B")
+
+        # PR branch off B: B -> P1 -> P2
+        self.git(repo, "checkout", "-b", "pr-branch", b)
+        p1 = self.commit_file(repo, "p1.txt", "P1\n", "P1")
+        p2 = self.commit_file(repo, "p2.txt", "P2\n", "P2")
+
+        # Stacked branches off intermediate commit P1
+        self.git(repo, "checkout", "-b", "side-1", p1)
+        self.commit_file(repo, "s1.txt", "S1\n", "S1")
+        self.commit_file(repo, "s2.txt", "S2\n", "S2")
+
+        self.git(repo, "checkout", "-b", "side-2", p1)
+        self.commit_file(repo, "t1.txt", "T1\n", "T1")
+
+        # Merge PR into dest (merge commit M), plus a branch already on M
+        self.git(repo, "checkout", "-b", "dest", b)
+        self.git(repo, "merge", "--no-ff", "pr-branch", "-m", "Merge PR")
+        merge_sha = self.git(repo, "rev-parse", "HEAD")
+
+        self.git(repo, "checkout", "-b", "already-on-dest", merge_sha)
+        x = self.commit_file(repo, "x.txt", "X\n", "X")
+
+        # Evolve from old base B onto merge commit dest
+        self.git(repo, "checkout", "--detach", b)
+        code, stdout, stderr = self.run_cli(repo, "dest")
+        self.assertEqual(code, 0, msg=f"stderr={stderr}\nstdout={stdout}")
+
+        # Side branches off P1 should now sit directly on top of M
+        s2_new = self.git(repo, "rev-parse", "side-1")
+        s1_new = self.git(repo, "rev-parse", f"{s2_new}^")
+        t1_new = self.git(repo, "rev-parse", "side-2")
+        self.assertEqual(self.git(repo, "rev-parse", f"{s1_new}^"), merge_sha)
+        self.assertEqual(self.git(repo, "rev-parse", f"{t1_new}^"), merge_sha)
+        self.assertEqual(self.git(repo, "show", f"{s2_new}:p1.txt"), "P1")
+        self.assertEqual(self.git(repo, "show", f"{s2_new}:p2.txt"), "P2")
+        self.assertEqual(self.git(repo, "show", f"{s2_new}:s2.txt"), "S2")
+        self.assertEqual(self.git(repo, "show", f"{t1_new}:p2.txt"), "P2")
+        self.assertEqual(self.git(repo, "show", f"{t1_new}:t1.txt"), "T1")
+
+        # Merged PR branch and branches already descending from dest stay untouched
+        self.assertEqual(self.git(repo, "rev-parse", "pr-branch"), p2)
+        self.assertEqual(self.git(repo, "rev-parse", "already-on-dest"), x)
+        self.assertEqual(self.git(repo, "rev-parse", "dest"), merge_sha)
+
+    def test_evolve_walks_through_intermediate_merge_to_dest(self) -> None:
+        repo = self.create_repo()
+        self.commit_file(repo, "a.txt", "A\n", "A")
+        b = self.commit_file(repo, "b.txt", "B\n", "B")
+
+        # First PR merged into M1
+        self.git(repo, "checkout", "-b", "pr1", b)
+        p1 = self.commit_file(repo, "p1.txt", "P1\n", "P1")
+        self.commit_file(repo, "p2.txt", "P2\n", "P2")
+
+        self.git(repo, "checkout", "-b", "dest", b)
+        self.git(repo, "merge", "--no-ff", "pr1", "-m", "Merge PR1")
+        m1 = self.git(repo, "rev-parse", "HEAD")
+
+        # Second PR merged into M2 (dest)
+        self.git(repo, "checkout", "-b", "pr2", m1)
+        self.commit_file(repo, "q1.txt", "Q1\n", "Q1")
+
+        self.git(repo, "checkout", "dest")
+        self.git(repo, "merge", "--no-ff", "pr2", "-m", "Merge PR2")
+        m2 = self.git(repo, "rev-parse", "HEAD")
+
+        # Side branches off P1 (inside PR1) and off M1 (intermediate merge)
+        self.git(repo, "checkout", "-b", "off-pr1", p1)
+        self.commit_file(repo, "sp1.txt", "SP1\n", "SP1")
+
+        self.git(repo, "checkout", "-b", "off-m1", m1)
+        self.commit_file(repo, "sm1.txt", "SM1\n", "SM1")
+
+        self.git(repo, "checkout", "--detach", b)
+        code, stdout, stderr = self.run_cli(repo, "dest")
+        self.assertEqual(code, 0, msg=f"stderr={stderr}\nstdout={stdout}")
+
+        self.assertEqual(self.git(repo, "rev-parse", "off-pr1^"), m2)
+        self.assertEqual(self.git(repo, "rev-parse", "off-m1^"), m2)
+
+    def test_evolve_ignores_branches_off_pre_source_merged_pr(self) -> None:
+        repo = self.create_repo()
+        a = self.commit_file(repo, "a.txt", "A\n", "A")
+        b = self.commit_file(repo, "b.txt", "B\n", "B")
+
+        # Branch started BEFORE source B, then merged into dest
+        self.git(repo, "checkout", "-b", "old-pr", a)
+        r1 = self.commit_file(repo, "r1.txt", "R1\n", "R1")
+        self.commit_file(repo, "r2.txt", "R2\n", "R2")
+
+        self.git(repo, "checkout", "-b", "off-old-pr", r1)
+        u = self.commit_file(repo, "u.txt", "U\n", "U")
+
+        self.git(repo, "checkout", "-b", "dest", b)
+        self.git(repo, "merge", "--no-ff", "old-pr", "-m", "Merge old PR")
+
+        # Evolving from B onto dest must NOT pick up off-old-pr (never descended from B)
+        self.git(repo, "checkout", "--detach", b)
+        code, stdout, stderr = self.run_cli(repo, "dest")
+        self.assertEqual(code, 0, msg=f"stderr={stderr}\nstdout={stdout}")
+        self.assertIn("No local descendant commits", stdout)
+        self.assertEqual(self.git(repo, "rev-parse", "off-old-pr"), u)
+
+    def test_merge_commit_on_side_branch_of_merged_pr_still_aborts(self) -> None:
+        repo = self.create_repo()
+        self.commit_file(repo, "a.txt", "A\n", "A")
+        b = self.commit_file(repo, "b.txt", "B\n", "B")
+
+        self.git(repo, "checkout", "-b", "pr-branch", b)
+        p1 = self.commit_file(repo, "p1.txt", "P1\n", "P1")
+        self.commit_file(repo, "p2.txt", "P2\n", "P2")
+
+        # Side branch off P1 containing an unmerged merge commit
+        self.git(repo, "checkout", "-b", "left", p1)
+        self.commit_file(repo, "left.txt", "L\n", "Left")
+        self.git(repo, "checkout", "-b", "right", p1)
+        self.commit_file(repo, "right.txt", "R\n", "Right")
+        self.git(repo, "merge", "--no-ff", "left", "-m", "Side merge")
+        side_merge = self.git(repo, "rev-parse", "HEAD")
+
+        self.git(repo, "checkout", "-b", "dest", b)
+        self.git(repo, "merge", "--no-ff", "pr-branch", "-m", "Merge PR")
+
+        self.git(repo, "checkout", "--detach", b)
+        code, _, stderr = self.run_cli(repo, "dest")
+        self.assertEqual(code, 1)
+        self.assertIn("merge commit", stderr.lower())
+        self.assertIn(side_merge[:7], stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
